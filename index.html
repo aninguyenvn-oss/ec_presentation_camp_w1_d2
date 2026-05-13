@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎮 Classroom Tic Tac Toe</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --pink:   #FF6B9D;
+    --pink2:  #FF9EC4;
+    --blue:   #4FC3F7;
+    --blue2:  #81D4FA;
+    --green:  #69D77A;
+    --green2: #A5D6A7;
+    --yellow: #FFD54F;
+    --yellow2:#FFE082;
+    --purple: #B39DDB;
+    --purple2:#CE93D8;
+    --orange: #FF8A65;
+    --orange2:#FFAB91;
+    --white:  #FFFFFF;
+    --cream:  #FFF9F0;
+    --shadow: rgba(0,0,0,0.10);
+  }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--cream);
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    overflow-y: auto;
+    overflow-x: hidden;
+    position: relative;
+    padding: 20px 0 40px;
+  }
+
+  /* Bubbly background blobs */
+  body::before {
+    content: '';
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(circle at 12% 18%, #FFD6E7 0%, transparent 28%),
+      radial-gradient(circle at 88% 12%, #C8F0FF 0%, transparent 28%),
+      radial-gradient(circle at 82% 88%, #D4F7C5 0%, transparent 28%),
+      radial-gradient(circle at 14% 82%, #FFF0C0 0%, transparent 28%),
+      radial-gradient(circle at 50% 50%, #F3E8FF 0%, transparent 40%);
+  }
+
+  /* Floating decorative dots */
+  .deco { position: fixed; border-radius: 50%; opacity: 0.18; pointer-events: none; z-index: 0; animation: float 6s ease-in-out infinite; }
+  .deco:nth-child(1){ width:60px;height:60px;background:var(--pink);top:8%;left:3%;animation-delay:0s; }
+  .deco:nth-child(2){ width:40px;height:40px;background:var(--blue);top:20%;right:4%;animation-delay:1s; }
+  .deco:nth-child(3){ width:70px;height:70px;background:var(--yellow);bottom:12%;left:4%;animation-delay:2s; }
+  .deco:nth-child(4){ width:50px;height:50px;background:var(--green);bottom:18%;right:3%;animation-delay:0.5s; }
+  .deco:nth-child(5){ width:35px;height:35px;background:var(--purple);top:48%;left:2%;animation-delay:1.5s; }
+  .deco:nth-child(6){ width:45px;height:45px;background:var(--orange);top:52%;right:2%;animation-delay:2.5s; }
+
+  @keyframes float {
+    0%,100%{ transform: translateY(0px) rotate(0deg); }
+    50%{ transform: translateY(-18px) rotate(8deg); }
+  }
+
+  #app {
+    position: relative; z-index: 1;
+    width: 96vw; max-width: 780px;
+    display: flex; flex-direction: column; align-items: center;
+    gap: 14px; padding: 10px 8px 20px;
+  }
+
+  /* ─── SCREENS ─── */
+  .screen { display: none; width: 100%; flex-direction: column; align-items: center; gap: 14px; }
+  .screen.active { display: flex; }
+
+  /* ─── TITLE ─── */
+  .game-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(26px, 4.5vw, 48px);
+    color: var(--pink);
+    text-shadow: 3px 3px 0 var(--pink2), 6px 6px 0 rgba(255,107,157,0.18);
+    letter-spacing: 2px;
+    text-align: center;
+    line-height: 1.1;
+  }
+  .title-emoji { font-size: clamp(20px, 3vw, 32px); }
+
+  /* ─── BUBBLE BUTTON ─── */
+  .btn {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(16px, 2vw, 22px);
+    border: none; cursor: pointer;
+    border-radius: 50px;
+    padding: clamp(10px,1.4vw,13px) clamp(22px,2.8vw,38px);
+    transition: transform 0.12s, box-shadow 0.12s;
+    letter-spacing: 1px;
+  }
+  .btn:active { transform: scale(0.93) translateY(3px); box-shadow: none !important; }
+
+  .btn-pink   { background: var(--pink);   color: white; box-shadow: 0 6px 0 #D44F82; }
+  .btn-blue   { background: var(--blue);   color: white; box-shadow: 0 6px 0 #2196C9; }
+  .btn-green  { background: var(--green);  color: white; box-shadow: 0 6px 0 #3BAF4E; }
+  .btn-yellow { background: var(--yellow); color: #7a5f00; box-shadow: 0 6px 0 #D4A000; }
+  .btn-purple { background: var(--purple); color: white; box-shadow: 0 6px 0 #7B68C8; }
+  .btn:hover  { transform: translateY(-2px); }
+
+  /* ─── SETTINGS CARD ─── */
+  .settings-card {
+    background: white;
+    border-radius: 24px;
+    padding: clamp(14px, 2.5vw, 24px) clamp(16px, 3vw, 30px);
+    box-shadow: 0 6px 0 #E8D5F5, 0 10px 24px rgba(180,120,220,0.12);
+    border: 3px solid #EEE0FF;
+    width: 100%;
+  }
+  .card-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(16px, 2.2vw, 22px);
+    color: var(--purple);
+    margin-bottom: 12px;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  /* ─── GRID SIZE PICKER ─── */
+  .size-options { display: flex; gap: 12px; flex-wrap: wrap; }
+  .size-btn {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(15px, 2vw, 20px);
+    width: clamp(60px, 10vw, 80px);
+    height: clamp(60px, 10vw, 80px);
+    border-radius: 18px;
+    border: 3px solid #E0E0E0;
+    background: #F8F8F8;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    color: #888; line-height: 1.2;
+  }
+  .size-btn span { font-size: 10px; font-family: 'Nunito', sans-serif; font-weight: 700; }
+  .size-btn.selected { border-color: var(--pink); background: #FFF0F6; color: var(--pink); box-shadow: 0 4px 0 #FFCCE0; }
+  .size-btn:hover:not(.selected) { border-color: var(--blue); background: #F0FBFF; color: var(--blue); }
+
+  /* ─── TEAM COUNT ─── */
+  .counter-row { display: flex; align-items: center; gap: 14px; }
+  .counter-btn {
+    width: 44px; height: 44px; border-radius: 50%;
+    border: none; font-size: 24px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; transition: transform 0.12s;
+    line-height: 1;
+  }
+  .counter-btn.minus { background: #FFE0EB; color: var(--pink); box-shadow: 0 4px 0 #FFBDD0; }
+  .counter-btn.plus  { background: #D4F7C5; color: #3BAF4E;      box-shadow: 0 4px 0 #A5D6A7; }
+  .counter-btn:active{ transform: scale(0.88); box-shadow: none !important; }
+  .counter-val {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(24px, 4vw, 36px);
+    color: #444; min-width: 40px; text-align: center;
+  }
+
+  /* ─── WIN-IN-ROW SLIDER ─── */
+  .slider-row { display: flex; align-items: center; gap: 14px; }
+  input[type=range] {
+    -webkit-appearance: none; appearance: none;
+    height: 10px; border-radius: 10px;
+    background: linear-gradient(to right, var(--pink) 0%, var(--pink) 50%, #EEE 50%, #EEE 100%);
+    outline: none; flex: 1;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 28px; height: 28px; border-radius: 50%;
+    background: white; border: 4px solid var(--pink);
+    cursor: pointer; box-shadow: 0 3px 6px rgba(255,107,157,0.3);
+  }
+  .slider-val {
+    font-family: 'Fredoka One', cursive;
+    font-size: 26px; color: var(--pink); min-width: 36px; text-align: center;
+  }
+
+  /* ─── TEAM NAME INPUTS ─── */
+  .team-list { display: flex; flex-direction: column; gap: 10px; }
+  .team-row {
+    display: flex; align-items: center; gap: 12px;
+  }
+  .team-symbol {
+    font-size: clamp(20px, 3vw, 28px);
+    width: 44px; height: 44px; border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; font-weight: 900;
+  }
+  .team-input {
+    font-family: 'Nunito', sans-serif;
+    font-size: clamp(14px, 1.8vw, 17px);
+    font-weight: 700;
+    border: 2.5px solid #E0E0E0;
+    border-radius: 14px;
+    padding: 8px 14px;
+    flex: 1; outline: none;
+    transition: border-color 0.15s;
+  }
+  .team-input:focus { border-color: var(--blue); }
+
+  /* Team color palette */
+  .t0 { background: #FFE0EB; color: var(--pink); }
+  .t1 { background: #C8F0FF; color: #1A8FC9; }
+  .t2 { background: #D4F7C5; color: #3BAF4E; }
+  .t3 { background: #FFF0C0; color: #C89A00; }
+  .t4 { background: #EEE0FF; color: var(--purple); }
+  .t5 { background: #FFE0D0; color: var(--orange); }
+
+  /* ─── GAME SCREEN ─── */
+  #game-screen { gap: 8px; }
+
+  .game-top {
+    width: 100%;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 8px;
+  }
+
+  /* Score bar */
+  .score-bar {
+    display: flex; gap: 8px; flex-wrap: wrap; flex: 1;
+  }
+  .score-chip {
+    display: flex; align-items: center; gap: 6px;
+    border-radius: 50px; padding: 6px 14px;
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(13px, 1.8vw, 18px);
+    border: 3px solid transparent;
+    transition: all 0.2s;
+  }
+  .score-chip .sym { font-size: clamp(14px, 2vw, 20px); }
+  .score-chip .pts { font-size: clamp(11px, 1.5vw, 15px); margin-left: 2px; opacity: 0.8; }
+  .score-chip.active-turn { border-color: white; box-shadow: 0 0 0 3px rgba(0,0,0,0.15), 0 4px 12px rgba(0,0,0,0.15); transform: scale(1.07); }
+
+  /* Current turn banner */
+  .turn-banner {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(14px, 2vw, 20px);
+    background: white;
+    border-radius: 50px;
+    padding: 8px 20px;
+    box-shadow: 0 4px 0 #E0E0E0;
+    color: #555;
+    white-space: nowrap;
+  }
+  .turn-banner .team-highlight { font-size: 1.1em; }
+
+  /* ─── GRID ─── */
+  #grid-wrap {
+    width: min(75vw, 75vh, 620px);
+    aspect-ratio: 1;
+    display: grid;
+    gap: clamp(4px, 0.8vw, 9px);
+    padding: clamp(6px, 1.2vw, 12px);
+    background: white;
+    border-radius: 24px;
+    box-shadow: 0 8px 0 #DCDCDC, 0 12px 30px rgba(0,0,0,0.10);
+    border: 3px solid #F0F0F0;
+  }
+
+  .cell {
+    border-radius: clamp(10px, 1.5vw, 18px);
+    background: #F8F8F8;
+    border: 2.5px solid #EBEBEB;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    cursor: pointer;
+    transition: transform 0.14s, background 0.14s, box-shadow 0.14s;
+    position: relative;
+    user-select: none;
+    overflow: hidden;
+  }
+  .cell:hover:not(.taken) {
+    background: #FFF0F6;
+    border-color: var(--pink);
+    transform: scale(1.04);
+    box-shadow: 0 4px 12px rgba(255,107,157,0.18);
+  }
+  .cell.taken { cursor: default; }
+  .cell.winning-cell {
+    animation: winPulse 0.5s ease-out forwards;
+    box-shadow: 0 0 0 4px rgba(255,215,0,0.6), 0 6px 20px rgba(255,200,0,0.35);
+  }
+  @keyframes winPulse {
+    0%{ transform: scale(1); }
+    40%{ transform: scale(1.12); }
+    100%{ transform: scale(1.06); }
+  }
+
+  .cell-label {
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+    font-size: clamp(11px, 1.6vw, 17px);
+    color: #BDBDBD;
+    position: absolute;
+    top: 5px; left: 8px;
+    line-height: 1;
+  }
+  .cell-symbol {
+    font-size: clamp(26px, 6vw, 62px);
+    font-weight: 900;
+    line-height: 1;
+    transition: transform 0.2s;
+  }
+  .cell.taken .cell-symbol { animation: popIn 0.25s cubic-bezier(.36,1.6,.6,1) forwards; }
+  @keyframes popIn {
+    from{ transform: scale(0) rotate(-15deg); opacity: 0; }
+    to  { transform: scale(1) rotate(0deg);   opacity: 1; }
+  }
+
+  /* ─── MODAL OVERLAY ─── */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 100;
+    background: rgba(255,240,255,0.82);
+    display: flex; align-items: center; justify-content: center;
+    backdrop-filter: blur(6px);
+  }
+  .modal-box {
+    background: white;
+    border-radius: 32px;
+    padding: clamp(20px, 3.5vw, 40px) clamp(24px, 4vw, 48px);
+    text-align: center;
+    box-shadow: 0 12px 0 #E0D0F0, 0 20px 50px rgba(180,120,220,0.20);
+    border: 3px solid #EEE0FF;
+    max-width: 480px; width: 90%;
+    max-height: 90vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: none;
+    animation: modalPop 0.35s cubic-bezier(.36,1.6,.6,1);
+  }
+  .modal-box::-webkit-scrollbar { display: none; }
+  @keyframes modalPop {
+    from{ transform: scale(0.6); opacity: 0; }
+    to  { transform: scale(1);   opacity: 1; }
+  }
+  .modal-emoji { font-size: clamp(48px, 8vw, 80px); display: block; margin-bottom: 8px; }
+  .modal-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(24px, 4vw, 40px);
+    margin-bottom: 8px;
+  }
+  .modal-subtitle {
+    font-size: clamp(14px, 2vw, 18px);
+    color: #888; margin-bottom: 24px;
+  }
+  .modal-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+  /* ─── SQUARE PICKER MODAL ─── */
+  .team-picker {
+    display: flex; flex-direction: column; gap: 10px; margin: 16px 0;
+    overflow: hidden;
+  }
+  .team-pick-btn {
+    display: flex; align-items: center; gap: 14px;
+    border-radius: 18px; padding: 12px 18px;
+    border: 3px solid transparent;
+    cursor: pointer; font-family: 'Nunito', sans-serif;
+    font-weight: 800; font-size: clamp(14px, 2vw, 18px);
+    transition: transform 0.12s, border-color 0.12s;
+    background: #F8F8F8;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .team-pick-btn:hover { transform: scale(1.03); }
+  .team-pick-btn .sym { font-size: clamp(20px, 3vw, 30px); }
+
+  /* ─── WIN SCREEN ─── */
+  #win-screen { text-align: center; gap: 20px; }
+  .confetti-wrap { font-size: 40px; animation: spin 1s ease infinite; display: block; }
+  @keyframes spin { 0%,100%{transform:rotate(-8deg)} 50%{transform:rotate(8deg)} }
+
+  /* ─── BACK BTN ─── */
+  .back-btn {
+    position: fixed; top: 14px; left: 14px; z-index: 50;
+    font-size: 22px; background: white; border: none;
+    border-radius: 50px; padding: 8px 16px; cursor: pointer;
+    box-shadow: 0 4px 0 #DDD; font-family: 'Nunito', sans-serif;
+    font-weight: 800; color: #999;
+    transition: transform 0.12s;
+    display: none;
+  }
+  .back-btn:hover { transform: translateY(-2px); }
+
+  /* Responsive tweaks */
+  @media (max-width: 500px) {
+    #grid-wrap { width: 92vw; }
+    .game-top { flex-direction: column; align-items: flex-start; }
+    body { padding: 12px 0 30px; }
+  }
+  @media (max-height: 700px) {
+    #grid-wrap { width: min(65vw, 65vh, 520px); }
+  }
+</style>
+</head>
+<body>
+
+<!-- Floating deco blobs -->
+<div class="deco"></div><div class="deco"></div><div class="deco"></div>
+<div class="deco"></div><div class="deco"></div><div class="deco"></div>
+
+<button class="back-btn" id="back-btn" onclick="goSettings()">← Settings</button>
+
+<div id="app">
+
+  <!-- ════════ SETTINGS SCREEN ════════ -->
+  <div class="screen active" id="settings-screen">
+
+    <div class="game-title">
+      <span class="title-emoji">⭐</span> Tic Tac Toe <span class="title-emoji">⭐</span>
+    </div>
+
+    <!-- Grid Size -->
+    <div class="settings-card">
+      <div class="card-title">🎲 Grid Size</div>
+      <div class="size-options">
+        <div class="size-btn selected" data-size="3" onclick="selectSize(3)">3×3<span>Classic</span></div>
+        <div class="size-btn" data-size="4" onclick="selectSize(4)">4×4<span>Medium</span></div>
+        <div class="size-btn" data-size="5" onclick="selectSize(5)">5×5<span>Large</span></div>
+        <div class="size-btn" data-size="6" onclick="selectSize(6)">6×6<span>Mega!</span></div>
+      </div>
+    </div>
+
+    <!-- Win condition -->
+    <div class="settings-card">
+      <div class="card-title">🏆 Win Condition — In a Row to Win</div>
+      <div class="slider-row">
+        <span style="font-size:20px">🎯</span>
+        <input type="range" id="win-slider" min="3" max="3" value="3" step="1" oninput="updateWinSlider(this)">
+        <div class="slider-val" id="win-val">3</div>
+      </div>
+      <div style="font-size:13px;color:#AAA;margin-top:8px;font-weight:700;">Get <span id="win-hint">3</span> in a row to win!</div>
+    </div>
+
+    <!-- Team Count -->
+    <div class="settings-card">
+      <div class="card-title">👫 Number of Teams</div>
+      <div class="counter-row">
+        <button class="counter-btn minus" onclick="changeTeams(-1)">−</button>
+        <div class="counter-val" id="team-count-val">2</div>
+        <button class="counter-btn plus"  onclick="changeTeams(+1)">+</button>
+        <span style="font-size:14px;color:#AAA;font-weight:700;">teams (2–6)</span>
+      </div>
+    </div>
+
+    <!-- Team Names -->
+    <div class="settings-card">
+      <div class="card-title">✏️ Team Names</div>
+      <div class="team-list" id="team-list"></div>
+    </div>
+
+    <button class="btn btn-pink" onclick="startGame()" style="font-size:clamp(18px,2.5vw,26px);padding:14px 48px;">
+      ▶ Start Game!
+    </button>
+  </div>
+
+  <!-- ════════ GAME SCREEN ════════ -->
+  <div class="screen" id="game-screen">
+
+    <div class="game-top">
+      <div class="score-bar" id="score-bar"></div>
+      <div class="turn-banner" id="turn-banner">...</div>
+    </div>
+
+    <div id="grid-wrap"></div>
+
+  </div>
+
+  <!-- ════════ WIN SCREEN ════════ -->
+  <div class="screen" id="win-screen">
+    <span class="confetti-wrap">🎉</span>
+    <div class="game-title" id="win-title" style="font-size:clamp(28px,5vw,52px)">Team wins!</div>
+    <div style="font-size:clamp(40px,8vw,90px)" id="win-symbol"></div>
+    <div style="font-size:clamp(16px,2.2vw,22px);color:#AAA;font-weight:700;" id="win-subtitle"></div>
+    <div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:10px;">
+      <button class="btn btn-green"  onclick="resetBoard()">🔄 Play Again</button>
+      <button class="btn btn-purple" onclick="goSettings()">⚙️ New Settings</button>
+    </div>
+    <div style="margin-top:10px;" id="final-scores"></div>
+  </div>
+
+</div>
+
+<!-- Square Picker Modal -->
+<div class="modal-overlay" id="picker-modal" style="display:none;">
+  <div class="modal-box">
+    <div style="font-size:28px;margin-bottom:4px;">🎯</div>
+    <div class="modal-title" style="color:var(--pink);">Who claimed <span id="picker-cell-label" style="color:var(--blue)"></span>?</div>
+    <div class="modal-subtitle">Pick the team that won Rock Paper Scissors</div>
+    <div class="team-picker" id="team-picker-list"></div>
+    <button class="btn" style="background:#F0F0F0;color:#999;box-shadow:0 4px 0 #DDD;margin-top:6px;" onclick="closeModal()">✕ Cancel</button>
+  </div>
+</div>
+
+<!-- Draw Modal -->
+<div class="modal-overlay" id="draw-modal" style="display:none;">
+  <div class="modal-box">
+    <span class="modal-emoji">🤝</span>
+    <div class="modal-title" style="color:var(--purple);">It's a Draw!</div>
+    <div class="modal-subtitle">The board is full — no winner this time!</div>
+    <div class="modal-btns">
+      <button class="btn btn-green"  onclick="resetBoard()">🔄 Play Again</button>
+      <button class="btn btn-purple" onclick="goSettings()">⚙️ New Settings</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── CONFIG ───
+const SYMBOLS  = ['✕', 'O', '△', '☆', '◆', '♥'];
+const SYM_RENDER = ['✕','○','△','☆','◆','♥'];
+const COLORS   = [
+  {bg:'#FFE0EB',text:'#D44F82',border:'#FFBDD0'},
+  {bg:'#C8F0FF',text:'#1A8FC9',border:'#81D4FA'},
+  {bg:'#D4F7C5',text:'#3BAF4E',border:'#A5D6A7'},
+  {bg:'#FFF0C0',text:'#C89A00',border:'#FFD54F'},
+  {bg:'#EEE0FF',text:'#7B68C8',border:'#CE93D8'},
+  {bg:'#FFE0D0',text:'#D4601A',border:'#FFAB91'},
+];
+
+// ─── STATE ───
+let gridSize   = 3;
+let winIn      = 3;
+let numTeams   = 2;
+let teamNames  = ['Team 1','Team 2','Team 3','Team 4','Team 5','Team 6'];
+let board      = [];
+let scores     = [0,0,0,0,0,0];
+let pendingCell = null;
+let gameOver   = false;
+
+// ─── SETTINGS HELPERS ───
+function selectSize(n) {
+  gridSize = n;
+  document.querySelectorAll('.size-btn').forEach(b => b.classList.toggle('selected', +b.dataset.size === n));
+  updateWinSliderRange();
+}
+
+function updateWinSliderRange() {
+  const sl = document.getElementById('win-slider');
+  sl.min = 3; sl.max = gridSize; sl.value = Math.min(winIn, gridSize);
+  winIn = +sl.value;
+  updateWinSlider(sl);
+}
+
+function updateWinSlider(el) {
+  winIn = +el.value;
+  const pct = ((winIn - 3) / (gridSize - 3) * 100) || 0;
+  el.style.background = `linear-gradient(to right, var(--pink) 0%, var(--pink) ${pct}%, #EEE ${pct}%, #EEE 100%)`;
+  document.getElementById('win-val').textContent  = winIn;
+  document.getElementById('win-hint').textContent = winIn;
+}
+
+function changeTeams(delta) {
+  numTeams = Math.min(6, Math.max(2, numTeams + delta));
+  document.getElementById('team-count-val').textContent = numTeams;
+  renderTeamInputs();
+}
+
+function renderTeamInputs() {
+  const list = document.getElementById('team-list');
+  list.innerHTML = '';
+  for (let i = 0; i < numTeams; i++) {
+    const c = COLORS[i];
+    list.innerHTML += `
+      <div class="team-row">
+        <div class="team-symbol" style="background:${c.bg};color:${c.text};">${SYM_RENDER[i]}</div>
+        <input class="team-input" id="tname-${i}" type="text"
+          value="${teamNames[i]}"
+          placeholder="Team ${i+1} name"
+          style="border-color:${c.border};"
+          oninput="teamNames[${i}]=this.value">
+      </div>`;
+  }
+}
+
+// ─── START GAME ───
+function startGame() {
+  // Read names
+  for (let i = 0; i < numTeams; i++) {
+    const el = document.getElementById(`tname-${i}`);
+    teamNames[i] = el ? (el.value.trim() || `Team ${i+1}`) : `Team ${i+1}`;
+  }
+  scores = Array(numTeams).fill(0);
+  resetBoard(false);
+  showScreen('game-screen');
+  document.getElementById('back-btn').style.display = 'block';
+}
+
+function resetBoard(keepScores = true) {
+  if (!keepScores) scores = Array(numTeams).fill(0);
+  board = Array(gridSize * gridSize).fill(null);
+  gameOver = false;
+  renderGrid();
+  renderScoreBar();
+  updateTurnBanner();
+  showScreen('game-screen');
+  document.getElementById('back-btn').style.display = 'block';
+}
+
+// ─── GRID ───
+function colLabel(c) { return String.fromCharCode(65 + c); }
+
+function renderGrid() {
+  const wrap = document.getElementById('grid-wrap');
+  wrap.style.gridTemplateColumns = `repeat(${gridSize}, 1fr)`;
+  wrap.innerHTML = '';
+  for (let r = 0; r < gridSize; r++) {
+    for (let c = 0; c < gridSize; c++) {
+      const idx = r * gridSize + c;
+      const lbl = `${colLabel(r)}${c + 1}`;
+      const div = document.createElement('div');
+      div.className = 'cell';
+      div.dataset.idx = idx;
+      div.innerHTML = `<span class="cell-label">${lbl}</span><span class="cell-symbol"></span>`;
+      div.onclick = () => cellClick(idx, lbl);
+      wrap.appendChild(div);
+    }
+  }
+}
+
+function cellClick(idx, lbl) {
+  if (gameOver || board[idx] !== null) return;
+  pendingCell = { idx, lbl };
+  openPickerModal(lbl);
+}
+
+function claimCell(teamIdx) {
+  if (pendingCell === null) return;
+  const { idx } = pendingCell;
+  board[idx] = teamIdx;
+  pendingCell = null;
+  closeModal();
+
+  const cell = document.querySelector(`.cell[data-idx="${idx}"]`);
+  const c = COLORS[teamIdx];
+  cell.classList.add('taken');
+  cell.style.background = c.bg;
+  cell.style.borderColor = c.border;
+  cell.querySelector('.cell-symbol').textContent = SYM_RENDER[teamIdx];
+  cell.querySelector('.cell-symbol').style.color  = c.text;
+
+  const win = checkWin(teamIdx);
+  if (win) {
+    win.forEach(i => document.querySelector(`.cell[data-idx="${i}"]`).classList.add('winning-cell'));
+    scores[teamIdx]++;
+    setTimeout(() => showWin(teamIdx), 500);
+  } else if (board.every(v => v !== null)) {
+    setTimeout(() => { document.getElementById('draw-modal').style.display = 'flex'; }, 300);
+  }
+  renderScoreBar();
+  updateTurnBanner();
+}
+
+// ─── WIN CHECK ───
+function checkWin(t) {
+  const N = gridSize, K = winIn;
+  const dirs = [[0,1],[1,0],[1,1],[1,-1]];
+  for (let r = 0; r < N; r++) {
+    for (let c = 0; c < N; c++) {
+      if (board[r*N+c] !== t) continue;
+      for (const [dr,dc] of dirs) {
+        let cells = [];
+        for (let k = 0; k < K; k++) {
+          const rr = r+dr*k, cc = c+dc*k;
+          if (rr<0||rr>=N||cc<0||cc>=N||board[rr*N+cc]!==t) break;
+          cells.push(rr*N+cc);
+        }
+        if (cells.length === K) return cells;
+      }
+    }
+  }
+  return null;
+}
+
+// ─── UI ───
+function renderScoreBar() {
+  const bar = document.getElementById('score-bar');
+  bar.innerHTML = '';
+  for (let i = 0; i < numTeams; i++) {
+    const c = COLORS[i];
+    const chip = document.createElement('div');
+    chip.className = 'score-chip';
+    chip.style.background = c.bg;
+    chip.style.color = c.text;
+    chip.innerHTML = `<span class="sym">${SYM_RENDER[i]}</span> ${teamNames[i]} <span class="pts">● ${scores[i]}</span>`;
+    bar.appendChild(chip);
+  }
+}
+
+function updateTurnBanner() {
+  if (gameOver) return;
+  const empty = board.filter(v => v === null).length;
+  const taken  = board.length - empty;
+  const banner = document.getElementById('turn-banner');
+  if (empty === 0) { banner.textContent = 'Board full!'; return; }
+  banner.innerHTML = `🪨📄✂️ Play RPS — winner picks a square <span style="color:${COLORS[0].text};">(${empty} left)</span>`;
+}
+
+function showWin(t) {
+  gameOver = true;
+  const c = COLORS[t];
+  document.getElementById('win-title').innerHTML =
+    `<span style="color:${c.text};">${teamNames[t]}</span> Wins! 🎉`;
+  document.getElementById('win-symbol').textContent = SYM_RENDER[t];
+  document.getElementById('win-symbol').style.color = c.text;
+  document.getElementById('win-subtitle').textContent =
+    `Got ${winIn} in a row! Amazing!`;
+
+  let fs = '<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">';
+  for (let i = 0; i < numTeams; i++) {
+    const ci = COLORS[i];
+    fs += `<div style="background:${ci.bg};color:${ci.text};padding:8px 16px;border-radius:50px;font-weight:800;font-size:15px;">
+      ${SYM_RENDER[i]} ${teamNames[i]}: ${scores[i]} win${scores[i]!==1?'s':''}
+    </div>`;
+  }
+  fs += '</div>';
+  document.getElementById('final-scores').innerHTML = fs;
+  showScreen('win-screen');
+  document.getElementById('back-btn').style.display = 'none';
+}
+
+// ─── MODALS ───
+function openPickerModal(lbl) {
+  document.getElementById('picker-cell-label').textContent = lbl;
+  const list = document.getElementById('team-picker-list');
+  list.innerHTML = '';
+  for (let i = 0; i < numTeams; i++) {
+    const c = COLORS[i];
+    const btn = document.createElement('button');
+    btn.className = 'team-pick-btn';
+    btn.style.cssText = `background:${c.bg};color:${c.text};border-color:${c.border};`;
+    btn.innerHTML = `<span class="sym">${SYM_RENDER[i]}</span> ${teamNames[i]}`;
+    btn.onclick = () => claimCell(i);
+    list.appendChild(btn);
+  }
+  document.getElementById('picker-modal').style.display = 'flex';
+}
+
+function closeModal() {
+  document.getElementById('picker-modal').style.display = 'none';
+  document.getElementById('draw-modal').style.display   = 'none';
+  pendingCell = null;
+}
+
+// ─── NAVIGATION ───
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function goSettings() {
+  gameOver = false;
+  showScreen('settings-screen');
+  document.getElementById('back-btn').style.display = 'none';
+  closeModal();
+}
+
+// ─── INIT ───
+renderTeamInputs();
+updateWinSlider(document.getElementById('win-slider'));
+</script>
+</body>
+</html>
