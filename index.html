@@ -386,14 +386,163 @@
   }
   .back-btn:hover { transform: translateY(-2px); }
 
+  /* ─── TOPIC SPIN BUTTON ─── */
+  .topic-spin-btn {
+    font-size: clamp(15px, 2vw, 20px);
+    padding: 10px 28px;
+    letter-spacing: 1px;
+  }
+
+  /* ─── TOPIC MODAL ─── */
+  .topic-modal-box {
+    max-width: 580px;
+    width: 92%;
+    padding: clamp(22px, 4vw, 44px) clamp(22px, 4vw, 44px);
+    text-align: center;
+  }
+
+  .topic-spin-emoji {
+    font-size: clamp(44px, 8vw, 72px);
+    display: block;
+    margin-bottom: 6px;
+    animation: spinBounce 0.5s ease-in-out infinite alternate;
+  }
+  @keyframes spinBounce {
+    from { transform: rotate(-12deg) scale(1); }
+    to   { transform: rotate(12deg) scale(1.12); }
+  }
+
+  .topic-modal-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(22px, 3.5vw, 36px);
+    color: var(--purple);
+    margin-bottom: 16px;
+  }
+
+  .topic-modal-sub {
+    font-size: clamp(13px, 1.8vw, 17px);
+    color: #AAA; font-weight: 700;
+    margin-top: 12px;
+  }
+
+  /* Slot machine display */
+  .topic-slot-wrap {
+    background: linear-gradient(135deg, #FFF0F8, #F0F0FF);
+    border: 3px solid #EEE0FF;
+    border-radius: 20px;
+    padding: clamp(16px, 2.5vw, 26px) clamp(14px, 2vw, 22px);
+    min-height: 80px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: inset 0 3px 10px rgba(180,120,220,0.10);
+    overflow: hidden;
+  }
+  .topic-slot {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(17px, 2.8vw, 28px);
+    color: var(--purple);
+    text-align: center;
+    line-height: 1.3;
+    transition: opacity 0.08s;
+  }
+
+  /* Reveal phase */
+  .topic-reveal-emoji {
+    font-size: clamp(52px, 10vw, 88px);
+    display: block;
+    margin-bottom: 8px;
+    animation: popIn 0.4s cubic-bezier(.36,1.6,.6,1);
+  }
+
+  .topic-result-bubble {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(18px, 3vw, 30px);
+    color: white;
+    background: linear-gradient(135deg, var(--pink), var(--purple));
+    border-radius: 20px;
+    padding: clamp(14px, 2.5vw, 22px) clamp(16px, 3vw, 28px);
+    margin: 10px 0 20px;
+    box-shadow: 0 6px 0 #D44FA0, 0 10px 24px rgba(255,107,157,0.22);
+    line-height: 1.3;
+    animation: popIn 0.4s cubic-bezier(.36,1.6,.6,1);
+  }
+
+  /* Timer section */
+  .timer-section {
+    border-top: 2.5px dashed #EEE;
+    padding-top: 18px;
+    margin-top: 6px;
+  }
+
+  .timer-label {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(16px, 2.2vw, 22px);
+    color: var(--blue);
+    margin-bottom: 10px;
+  }
+
+  .timer-adjust-row {
+    display: flex; align-items: center; justify-content: center; gap: 18px;
+    margin-bottom: 6px;
+  }
+
+  .timer-display {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(22px, 3.5vw, 34px);
+    color: var(--blue);
+    min-width: 72px; text-align: center;
+  }
+
+  .timer-hint {
+    font-size: 12px; color: #BBB; font-weight: 700;
+    margin-bottom: 16px;
+  }
+
+  /* SVG circle timer */
+  .timer-circle-wrap {
+    position: relative;
+    width: clamp(110px, 18vw, 150px);
+    height: clamp(110px, 18vw, 150px);
+    margin: 0 auto 18px;
+  }
+  .timer-svg {
+    width: 100%; height: 100%;
+    transform: rotate(-90deg);
+  }
+  .timer-track {
+    fill: none;
+    stroke: #F0F0F0;
+    stroke-width: 10;
+  }
+  .timer-progress {
+    fill: none;
+    stroke: var(--blue);
+    stroke-width: 10;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 1s linear, stroke 0.4s;
+  }
+  .timer-countdown {
+    position: absolute;
+    inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(26px, 5vw, 44px);
+    color: var(--blue);
+    transition: color 0.4s;
+  }
+  .timer-btns {
+    display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;
+  }
+
   /* Responsive tweaks */
   @media (max-width: 500px) {
     #grid-wrap { width: 92vw; }
     .game-top { flex-direction: column; align-items: flex-start; }
     body { padding: 12px 0 30px; }
+    .topic-modal-box { padding: 20px 16px; }
   }
   @media (max-height: 700px) {
     #grid-wrap { width: min(65vw, 65vh, 520px); }
+    .timer-circle-wrap { width: 90px; height: 90px; }
   }
 </style>
 </head>
@@ -466,6 +615,10 @@
       <div class="turn-banner" id="turn-banner">...</div>
     </div>
 
+    <button class="btn btn-yellow topic-spin-btn" onclick="openTopicModal()">
+      🎲 Spin a Topic!
+    </button>
+
     <div id="grid-wrap"></div>
 
   </div>
@@ -506,6 +659,56 @@
       <button class="btn btn-green"  onclick="resetBoard()">🔄 Play Again</button>
       <button class="btn btn-purple" onclick="goSettings()">⚙️ New Settings</button>
     </div>
+  </div>
+</div>
+
+<!-- Topic Randomizer Modal -->
+<div class="modal-overlay" id="topic-modal" style="display:none;">
+  <div class="modal-box topic-modal-box">
+
+    <!-- PHASE 1: Spinning -->
+    <div id="topic-phase-spin">
+      <div class="topic-spin-emoji">🎲</div>
+      <div class="topic-modal-title">Spinning a topic…</div>
+      <div class="topic-slot-wrap">
+        <div class="topic-slot" id="topic-slot-display">🐱 Cats are better than dogs</div>
+      </div>
+      <div class="topic-modal-sub">Get ready!</div>
+    </div>
+
+    <!-- PHASE 2: Topic revealed + timer -->
+    <div id="topic-phase-timer" style="display:none;">
+      <div class="topic-reveal-emoji" id="topic-reveal-emoji">🐱</div>
+      <div class="topic-modal-title" style="color:var(--pink);">Your Topic!</div>
+      <div class="topic-result-bubble" id="topic-result-text">Cats are better than dogs</div>
+
+      <!-- Timer section -->
+      <div class="timer-section">
+        <div class="timer-label">⏱️ Speaking Time</div>
+        <div class="timer-adjust-row">
+          <button class="counter-btn minus" onclick="adjustTimer(-15)">−</button>
+          <div class="timer-display" id="timer-display">60s</div>
+          <button class="counter-btn plus"  onclick="adjustTimer(+15)">+</button>
+        </div>
+        <div class="timer-hint">Adjust in 15-second steps</div>
+
+        <div class="timer-circle-wrap">
+          <svg class="timer-svg" viewBox="0 0 120 120">
+            <circle class="timer-track" cx="60" cy="60" r="50"/>
+            <circle class="timer-progress" id="timer-ring" cx="60" cy="60" r="50"
+              stroke-dasharray="314" stroke-dashoffset="0"/>
+          </svg>
+          <div class="timer-countdown" id="timer-countdown">60</div>
+        </div>
+
+        <div class="timer-btns">
+          <button class="btn btn-green"  id="timer-start-btn" onclick="startTimer()">▶ Start!</button>
+          <button class="btn btn-pink"   id="timer-reset-btn" onclick="resetTimer()" style="display:none;">🔄 Reset</button>
+          <button class="btn" style="background:#F0F0F0;color:#999;box-shadow:0 4px 0 #DDD;" onclick="closeTopicModal()">✕ Close</button>
+        </div>
+      </div>
+    </div>
+
   </div>
 </div>
 
@@ -757,6 +960,155 @@ function goSettings() {
   showScreen('settings-screen');
   document.getElementById('back-btn').style.display = 'none';
   closeModal();
+}
+
+// ─── TOPIC RANDOMIZER ───
+const TOPICS = [
+  { emoji: '🐱', text: 'Cats are better than dogs' },
+  { emoji: '🍕', text: 'Pizza' },
+  { emoji: '😴', text: 'Why sleep is the best thing in the world' },
+  { emoji: '🦈', text: 'Sharks' },
+  { emoji: '🧦', text: 'Lost socks' },
+  { emoji: '🍦', text: 'Ice cream flavours' },
+  { emoji: '📱', text: 'Why kids should have more screen time' },
+  { emoji: '🐘', text: 'Elephants' },
+  { emoji: '🌧️', text: 'Rainy days are actually amazing' },
+  { emoji: '🚀', text: 'Why I should go to space' },
+];
+
+let timerSeconds = 60;
+let timerMax     = 60;
+let timerInterval = null;
+let timerRunning  = false;
+let pickedTopic   = null;
+
+function openTopicModal() {
+  // reset state
+  clearInterval(timerInterval);
+  timerRunning = false;
+  timerSeconds = 60; timerMax = 60;
+  document.getElementById('timer-display').textContent = '60s';
+  document.getElementById('timer-countdown').textContent = '60';
+  document.getElementById('timer-ring').style.strokeDashoffset = '0';
+  document.getElementById('timer-ring').style.stroke = 'var(--blue)';
+  document.getElementById('timer-countdown').style.color = 'var(--blue)';
+  document.getElementById('timer-start-btn').style.display = '';
+  document.getElementById('timer-reset-btn').style.display = 'none';
+  document.getElementById('timer-start-btn').textContent = '▶ Start!';
+
+  // show spin phase
+  document.getElementById('topic-phase-spin').style.display = '';
+  document.getElementById('topic-phase-timer').style.display = 'none';
+  document.getElementById('topic-modal').style.display = 'flex';
+
+  // animate slot machine
+  let spins = 0;
+  const totalSpins = 22;
+  const spinEl = document.getElementById('topic-slot-display');
+
+  const spinInterval = setInterval(() => {
+    const t = TOPICS[Math.floor(Math.random() * TOPICS.length)];
+    spinEl.style.opacity = '0';
+    setTimeout(() => {
+      spinEl.textContent = `${t.emoji} ${t.text}`;
+      spinEl.style.opacity = '1';
+    }, 50);
+    spins++;
+    if (spins >= totalSpins) {
+      clearInterval(spinInterval);
+      // pick final topic
+      pickedTopic = TOPICS[Math.floor(Math.random() * TOPICS.length)];
+      setTimeout(() => {
+        spinEl.style.opacity = '0';
+        setTimeout(() => {
+          spinEl.textContent = `${pickedTopic.emoji} ${pickedTopic.text}`;
+          spinEl.style.opacity = '1';
+        }, 50);
+        // transition to timer phase after short pause
+        setTimeout(() => revealTopic(), 900);
+      }, 200);
+    }
+  }, 120);
+}
+
+function revealTopic() {
+  document.getElementById('topic-reveal-emoji').textContent = pickedTopic.emoji;
+  document.getElementById('topic-result-text').textContent  = pickedTopic.text;
+  document.getElementById('topic-phase-spin').style.display  = 'none';
+  document.getElementById('topic-phase-timer').style.display = '';
+  updateTimerUI();
+}
+
+function closeTopicModal() {
+  clearInterval(timerInterval);
+  timerRunning = false;
+  document.getElementById('topic-modal').style.display = 'none';
+}
+
+// ─── TIMER LOGIC ───
+function adjustTimer(delta) {
+  if (timerRunning) return;
+  timerSeconds = Math.max(15, Math.min(300, timerSeconds + delta));
+  timerMax     = timerSeconds;
+  updateTimerUI();
+}
+
+function updateTimerUI() {
+  document.getElementById('timer-display').textContent    = formatTime(timerSeconds);
+  document.getElementById('timer-countdown').textContent  = formatTime(timerSeconds);
+  const pct = timerSeconds / timerMax;
+  const circ = 314;
+  document.getElementById('timer-ring').style.strokeDashoffset = `${circ * (1 - pct)}`;
+}
+
+function formatTime(s) {
+  if (s >= 60 && s % 60 === 0) return `${s/60}m`;
+  if (s >= 60) return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+  return `${s}s`;
+}
+
+function startTimer() {
+  if (timerRunning) return;
+  timerRunning = true;
+  document.getElementById('timer-start-btn').style.display = 'none';
+  document.getElementById('timer-reset-btn').style.display = '';
+
+  timerInterval = setInterval(() => {
+    timerSeconds--;
+    const pct  = timerSeconds / timerMax;
+    const circ = 314;
+    const ring = document.getElementById('timer-ring');
+    const countdown = document.getElementById('timer-countdown');
+
+    ring.style.strokeDashoffset = `${circ * (1 - pct)}`;
+    countdown.textContent = formatTime(timerSeconds);
+
+    // colour shifts: green → yellow → red
+    if (pct > 0.5)       { ring.style.stroke = 'var(--blue)';   countdown.style.color = 'var(--blue)';   }
+    else if (pct > 0.25) { ring.style.stroke = 'var(--yellow)'; countdown.style.color = '#C89A00'; }
+    else                 { ring.style.stroke = 'var(--pink)';   countdown.style.color = 'var(--pink)';   }
+
+    if (timerSeconds <= 0) {
+      clearInterval(timerInterval);
+      timerRunning = false;
+      countdown.textContent = '⏰';
+      ring.style.stroke = 'var(--pink)';
+      countdown.style.color = 'var(--pink)';
+      document.getElementById('timer-reset-btn').textContent = '🔄 New Topic?';
+    }
+  }, 1000);
+}
+
+function resetTimer() {
+  clearInterval(timerInterval);
+  timerRunning = false;
+  timerSeconds = timerMax;
+  document.getElementById('timer-start-btn').style.display = '';
+  document.getElementById('timer-reset-btn').style.display = 'none';
+  document.getElementById('timer-start-btn').textContent = '▶ Start!';
+  updateTimerUI();
+  document.getElementById('timer-ring').style.stroke = 'var(--blue)';
+  document.getElementById('timer-countdown').style.color = 'var(--blue)';
 }
 
 // ─── INIT ───
